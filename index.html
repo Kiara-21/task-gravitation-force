@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Космічні мандри: сила тяжіння</title>
+<meta name="claude:search" content="Інтерактивна вправа з фізики для 7 класу про силу тяжіння. Учень обирає на карті Сонячної системи Венеру, Землю, Марс або Плутон і обчислює силу тяжіння, що діє на астронавта. Космічна гра-домашнє завдання з формулою; розв’язок учень оформлює в зошиті.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#1d3f8f,#0b1a4a 55%,#050b26);color:#eef3ff;font:17px/1.5 Nunito,system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:16px;text-align:center}
+h1{font-weight:900;margin:8px 0}
+svg{max-width:100%;height:auto;display:block;margin:auto}
+.go{cursor:pointer}.go:hover circle.p,.go:focus circle.p{stroke:#fff;stroke-width:4}.go:focus{outline:none}
+text{fill:#fff;font-weight:700;font-family:Nunito,system-ui,sans-serif}
+.grid{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:16px;align-items:center;text-align:left}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.mid{order:-1}}
+.box{background:#0e2058d9;border:1px solid #5d7fd6;border-radius:16px;padding:16px}
+.box h2{margin:0 0 8px;font-size:1.2rem}
+input{width:100%;font:inherit;padding:10px;border-radius:10px;border:2px solid #8fb0ff;background:#fff;color:#0b1a4a}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;margin-top:8px;background:#ffd45c;color:#1a1740;cursor:pointer}
+#msg{min-height:3em}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const P={
+v:{n:'Венера',on:'на Венері',c:'#e8b45a',m:75,g:8.9,x:412,y:287,r:11,f:'Венера — найгарячіша планета Сонячної системи: на її поверхні близько 460 °C, тут розплавився б навіть свинець. Вона обертається навколо своєї осі так повільно, що один оберт триває довше, ніж венеріанський рік. А ще вона крутиться «навпаки», тому Сонце там сходить на заході.'},
+e:{n:'Земля',on:'на Землі',c:'#3f9bff',m:75,g:9.8,x:623,y:199,r:12,f:'Земля — наш дім і поки що єдина відома планета, де є життя. Близько 71 % її поверхні вкрито водою, тому з космосу вона виглядає блакитною. Саме сила тяжіння утримує біля планети повітря, яким ми дихаємо.'},
+m:{n:'Марс',on:'на Марсі',c:'#e0623d',m:75,g:3.7,x:464,y:351,r:9,f:'Марс називають Червоною планетою, бо в його ґрунті багато оксидів заліза, тобто фактично іржі. Тут є гора Олімп заввишки приблизно 22 км, це у два з половиною рази вище за Еверест. По Марсу вже їздять роботи-марсоходи.'},
+p:{n:'Плутон',on:'на Плутоні',c:'#cbb8a6',m:75,g:0.62,x:338,y:27,r:8,f:'Плутон відкрили у 1930 році й довго вважали дев’ятою планетою. У 2006 році його «перевели» в карликові планети. Він менший за наш Місяць, а один його рік триває приблизно 248 земних років!'}};
+const app=document.getElementById('app');
+let stars='';for(let i=0;i<90;i++)stars+=`<circle cx="${(i*137)%1000}" cy="${(i*89)%500}" r="${i%7?1:2}" fill="#fff" opacity=".6"/>`;
+const orbit=r=>`<ellipse cx="500" cy="250" rx="${r}" ry="${r/2}" fill="none" stroke="#7f9be0" opacity=".35"/>`;
+
+function map(){
+ const other=[['Меркурій',575,250,6,'#b9b9b9'],['Юпітер',283,174,30,'#d9a97a'],['Сатурн',766,343,23,'#e6cf8f'],['Уран',171,345,17,'#8fe0e0'],['Нептун',872,142,16,'#5470e8']];
+ let s=`<h1>Космічні мандри</h1><p>Натисни на Венеру, Землю, Марс або Плутон (підписані жовтим). Коли порахуєш усе, відкрий бортовий журнал на космічному апараті.</p><svg viewBox="0 0 1000 500">${stars}`;
+ [75,115,160,205,265,325,380,430,475].forEach(r=>s+=orbit(r));
+ s+='<circle cx="500" cy="250" r="32" fill="#ffcc33" style="filter:drop-shadow(0 0 25px #ffb300)"/>';
+ other.forEach(([n,x,y,r,c])=>s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><text x="${x}" y="${y+r+18}" text-anchor="middle" font-size="16" opacity=".75">${n}</text>`);
+ s+='<ellipse cx="766" cy="343" rx="38" ry="8" fill="none" stroke="#e6cf8f" stroke-width="3"/>';
+ for(const k in P){const p=P[k];s+=`<g class="go" tabindex="0" role="button" aria-label="${p.n}" data-k="${k}"><circle cx="${p.x}" cy="${p.y}" r="32" fill="transparent"/><circle class="p" cx="${p.x}" cy="${p.y}" r="${p.r}" fill="${p.c}"/><text x="${p.x}" y="${p.y+p.r+24}" text-anchor="middle" font-size="24" style="fill:#ffd45c">${p.n}</text></g>`}
+ s+=`<g class="go" id="ship" tabindex="0" role="button" aria-label="Космічний апарат: бортовий журнал"><circle class="p" cx="95" cy="65" r="48" fill="transparent"/><g stroke="#dfe8ff" stroke-width="3"><path d="M45 65H145"/><rect x="42" y="50" width="32" height="30" fill="#3f7be0"/><rect x="116" y="50" width="32" height="30" fill="#3f7be0"/><rect x="77" y="45" width="36" height="40" rx="10" fill="#c9d3ea"/><circle cx="95" cy="62" r="8" fill="#5ff5d0"/><path d="M95 45V25"/></g><text x="95" y="136" text-anchor="middle" font-size="22" style="fill:#5ff5d0">Бортовий журнал</text></g>`;
+ app.innerHTML=s+'</svg>'+note;
+ app.querySelectorAll('.go').forEach(el=>{el.onclick=()=>planet(el.dataset.k);el.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();planet(el.dataset.k)}}});
+ const sh=document.getElementById('ship');sh.onclick=journal;sh.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();journal()}};
+}
+
+function planet(k){
+ const p=P[k],num=v=>String(v).replace('.',',');
+ app.innerHTML=`<h1>${p.n}</h1><div class="grid">
+ <section class="box"><h2>Цікавий факт</h2><p>${p.f}</p></section>
+ <div class="mid"><svg viewBox="0 0 320 420">
+ <circle cx="160" cy="265" r="145" fill="${p.c}"/>
+ <circle cx="95" cy="300" r="28" fill="#000" opacity=".12"/><circle cx="225" cy="230" r="18" fill="#000" opacity=".12"/>
+ <g stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"><path d="M160 55V95M160 95L143 120M160 95L177 120M135 85L160 68L185 85"/><circle cx="160" cy="35" r="18" fill="#9fd8ff"/></g>
+ <path d="M160 80V250" stroke="#e5163a" stroke-width="6"/><path d="M148 242L160 265L172 242Z" fill="#e5163a"/>
+ <circle cx="160" cy="80" r="6" fill="#e5163a"/><circle cx="160" cy="265" r="6" fill="#000"/>
+ <text x="174" y="180" font-size="22" style="paint-order:stroke;stroke:#000;stroke-width:4px">F тяж</text><path d="M174 156h14m-5-4l5 4-5 4" stroke="#fff" stroke-width="2" fill="none"/>
+ </svg></div>
+ <section class="box"><h2>Завдання</h2><p>Маса астронавта: <b>m = ${p.m} кг</b><br>Прискорення вільного падіння ${p.on}: <b>g = ${num(p.g)} Н/кг</b></p>
+ <p>Розрахуй силу тяжіння, що діє на астронавта.</p>
+ <p>Формула:</p><p style="font-size:1.8rem;font-weight:900;text-align:center;color:#ffd45c">F<sub>тяж</sub> = m · g</p></section></div>
+ <button id="back">Повернутися до карти</button>${note}`;
+ document.getElementById('back').onclick=map;
+ scrollTo(0,0);
+}
+function journal(){
+ const td='style="border:1px solid #5ff5d0;padding:10px"';
+ app.innerHTML=`<section style="max-width:760px;margin:auto;text-align:left;background:#031a24;color:#c9fff0;border:2px solid #5ff5d0;border-radius:18px;padding:18px;box-shadow:0 0 30px #5ff5d066">
+ <h1 style="color:#5ff5d0">🛰️ Бортовий журнал</h1><p>Перенеси таблицю в зошит і заповни її результатами своїх обчислень.</p>
+ <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:center"><tr>${['Планета','m, кг','g, Н/кг','F тяж, Н'].map(h=>`<th ${td}>${h}</th>`).join('')}</tr>${Object.values(P).map(p=>`<tr><td ${td}>${p.n}</td><td ${td}>75</td><td ${td}>…</td><td ${td}>…</td></tr>`).join('')}</table></div>
+ <h2>Дай відповіді в зошиті</h2><ol><li>Що таке сила тяжіння та куди вона напрямлена?</li><li>На якій із досліджених планет на астронавта діє найбільша сила тяжіння? А найменша?</li><li>На якій планеті астронавту буде найважче підняти штангу і чому?</li></ol></section>
+ <button id="back">Повернутися до карти</button>${note}`;
+ document.getElementById('back').onclick=map;
+ scrollTo(0,0);
+}
+const note='<p class="box" style="margin-top:16px">Завдання оформлюй у зошиті та надсилай вчителю у Google Клас.</p>';
+map();
+</script>
+</body>
+</html>
